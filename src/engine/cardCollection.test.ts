@@ -27,12 +27,14 @@ function makeUser(overrides: Partial<UserState> = {}): UserState {
     streak: 0,
     lastPracticeDate: null,
     level: 1,
+    xp: 0,
     cards: {},
     fragments: {},
     mysteryCards: 0,
     sessionsCompleted: 0,
     totalCorrect: 0,
     totalQuestions: 0,
+    achievements: [],
     ...overrides,
   };
 }

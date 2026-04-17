@@ -1,6 +1,8 @@
+import { useRef } from 'react';
 import type { UserState } from '../types';
 import { SET_CARDS } from '../engine/cardCollection';
 import { storage } from '../storage/adapters/localStorage';
+import { ACHIEVEMENTS } from '../engine/achievements';
 
 interface HomeScreenProps {
   user: UserState;
@@ -8,9 +10,19 @@ interface HomeScreenProps {
   todayCompleted: boolean;
   onStart: () => void;
   onOpenCollection: () => void;
+  onOpenSettings: () => void;
 }
 
-export function HomeScreen({ user, streakReward, todayCompleted, onStart, onOpenCollection }: HomeScreenProps) {
+export function HomeScreen({
+  user,
+  streakReward,
+  todayCompleted,
+  onStart,
+  onOpenCollection,
+  onOpenSettings,
+}: HomeScreenProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const addCards = Object.keys(user.cards).filter(id => SET_CARDS.add.includes(id)).length;
   const mulCards = Object.keys(user.cards).filter(id => SET_CARDS.mul.includes(id)).length;
 
@@ -24,6 +36,30 @@ export function HomeScreen({ user, streakReward, todayCompleted, onStart, onOpen
     a.click();
     URL.revokeObjectURL(url);
   };
+
+  const handleImportClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const text = ev.target?.result as string;
+      const result = storage.importData(text);
+      if (result.success) {
+        window.location.reload();
+      } else {
+        alert(result.error ?? '导入失败');
+      }
+    };
+    reader.readAsText(file);
+    // Reset so same file can be re-selected
+    e.target.value = '';
+  };
+
+  const unlockedAchievements = ACHIEVEMENTS.filter(a => user.achievements.includes(a.id));
 
   return (
     <div className="home-screen">
@@ -48,7 +84,7 @@ export function HomeScreen({ user, streakReward, todayCompleted, onStart, onOpen
         </div>
       )}
 
-      {/* Level badge */}
+      {/* Level badge + XP bar */}
       <div className="level-badge">
         <span className="level-crown">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="#F5A623">
@@ -57,6 +93,14 @@ export function HomeScreen({ user, streakReward, todayCompleted, onStart, onOpen
           </svg>
         </span>
         <span className="level-text">Lv.{user.level}</span>
+        <div className="xp-bar-wrap">
+          <div
+            className="xp-bar-fill"
+            style={{ width: '100%' }}
+            title={`${user.xp} XP`}
+          />
+        </div>
+        <span className="xp-label">{user.xp} XP</span>
       </div>
 
       {/* Start button */}
@@ -103,6 +147,20 @@ export function HomeScreen({ user, streakReward, todayCompleted, onStart, onOpen
         </div>
       </div>
 
+      {/* Achievements */}
+      {unlockedAchievements.length > 0 && (
+        <div className="achievements-row">
+          <p className="section-title">已获成就</p>
+          <div className="achievements-badges">
+            {unlockedAchievements.map(ach => (
+              <div key={ach.id} className="achievement-badge" title={`${ach.name}: ${ach.description}`}>
+                <span className="achievement-badge-emoji">{ach.emoji}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Recent cards */}
       {Object.keys(user.cards).length > 0 && (
         <div className="recent-cards">
@@ -129,6 +187,7 @@ export function HomeScreen({ user, streakReward, todayCompleted, onStart, onOpen
         <div className="mystery-badge">
           <span className="mystery-icon">⭐</span>
           神秘卡牌 × {user.mysteryCards}
+          <span className="mystery-hint" onClick={onOpenCollection}>去使用 →</span>
         </div>
       )}
 
@@ -148,10 +207,25 @@ export function HomeScreen({ user, streakReward, todayCompleted, onStart, onOpen
         </div>
       </div>
 
-      {/* Export button */}
-      <button className="export-btn" onClick={handleExport}>
-        导出数据备份
-      </button>
+      {/* Action buttons */}
+      <div className="action-buttons">
+        <button className="action-btn" onClick={handleExport}>
+          📤 导出备份
+        </button>
+        <button className="action-btn" onClick={handleImportClick}>
+          📥 导入数据
+        </button>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".json"
+          style={{ display: 'none' }}
+          onChange={handleImportFile}
+        />
+        <button className="action-btn settings-btn" onClick={onOpenSettings}>
+          ⚙️ 设置
+        </button>
+      </div>
     </div>
   );
 }

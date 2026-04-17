@@ -42,12 +42,14 @@ export interface UserState {
   streak: number;
   lastPracticeDate: string | null; // YYYY-MM-DD
   level: number;
+  xp: number;                  // experience points accumulated
   cards: Record<string, Card>;
   fragments: Record<string, number>; // cardId -> fragment count
   mysteryCards: number;
   sessionsCompleted: number;
   totalCorrect: number;
   totalQuestions: number;
+  achievements: string[]; // unlocked achievement IDs
 }
 
 export type SessionState = 'idle' | 'practicing' | 'reviewing' | 'complete';
