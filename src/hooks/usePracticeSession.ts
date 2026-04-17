@@ -9,8 +9,40 @@ import {
   createVariantState, recordAnswer,
   getVariantDifficulty, getVariantQuestion,
 } from '../engine/variantLoop';
+import { checkAchievements, unlockAchievements } from '../engine/achievements';
 
 const QUESTIONS_PER_SESSION = 10;
+const XP_PER_CORRECT = 10;
+
+// Level XP thresholds: [level, xpRequired]
+const LEVEL_THRESHOLDS: Array<[number, number]> = [
+  [2, 50],
+  [3, 120],
+  [4, 220],
+  [5, 350],
+  [6, 520],
+  [7, 730],
+  [8, 1000],
+  [9, 1330],
+  [10, 1730],
+];
+
+export function getXpForLevel(level: number): number {
+  const found = LEVEL_THRESHOLDS.find(([l]) => l === level);
+  if (!found) return Infinity;
+  return found[1];
+}
+
+export function checkLevelUp(xp: number, currentLevel: number): number {
+  // Find highest level whose threshold is <= xp
+  let newLevel = currentLevel;
+  for (const [level, required] of LEVEL_THRESHOLDS) {
+    if (xp >= required && level > newLevel) {
+      newLevel = level;
+    }
+  }
+  return newLevel;
+}
 
 type Action =
   | { type: 'START_SESSION'; questions: Question[] }
@@ -89,6 +121,11 @@ export interface UsePracticeSessionReturn {
   progress: { current: number; total: number; correct: number };
   streakReward: { type: 'none' | 'mystery' | 'cards'; count: number };
   todayCompleted: boolean;
+  newLevel: number | null;
+  newAchievements: string[];
+  clearLevelUp: () => void;
+  clearAchievements: () => void;
+  applyMysteryCard: (cardId: string) => void;
 }
 
 export function usePracticeSession(): UsePracticeSessionReturn {
@@ -97,7 +134,10 @@ export function usePracticeSession(): UsePracticeSessionReturn {
   const [variantStates, setVariantStates] = useState<Record<string, VariantState>>({});
   const [streakReward, setStreakReward] = useState<{ type: 'none' | 'mystery' | 'cards'; count: number }>({ type: 'none', count: 0 });
   const [todayCompleted, setTodayCompleted] = useState(false);
+  const [newLevel, setNewLevel] = useState<number | null>(null);
+  const [newAchievements, setNewAchievements] = useState<string[]>([]);
 
+  // Initialize user
   useEffect(() => {
     const u = getOrCreateUser();
     setUser(u);
@@ -121,26 +161,55 @@ export function usePracticeSession(): UsePracticeSessionReturn {
     dispatch({ type: 'START_SESSION', questions });
   }, [user]);
 
+  const applyXpAndAchievements = useCallback((
+    prev: UserState,
+    next: UserState,
+  ): { levelUpTo: number | null; newAchievements: string[] } => {
+    const newLvl = checkLevelUp(next.xp, prev.level);
+    const levelUpTo = newLvl > prev.level ? newLvl : null;
+
+    const prevForAch = prev;
+    const newAch = checkAchievements(prevForAch, next);
+
+    return { levelUpTo, newAchievements: newAch };
+  }, []);
+
   const submitAnswer = useCallback((answer: 'A' | 'B' | 'C' | 'D') => {
     const q = session.questions[session.currentIndex];
-    if (!q) return;
+    if (!q || !user) return;
     dispatch({ type: 'SUBMIT_ANSWER', questionId: q.id, answer });
     const isCorrect = answer === q.answer;
+
     setVariantStates(prev => {
       const current = prev[q.id];
       if (!current) return prev;
       return { ...prev, [q.id]: recordAnswer(current, isCorrect) };
     });
-    if (user) {
-      const updated = {
-        ...user,
-        totalQuestions: user.totalQuestions + 1,
-        totalCorrect: isCorrect ? user.totalCorrect + 1 : user.totalCorrect,
-      };
-      setUser(updated);
-      saveUser(updated);
+
+    const prevUser = user;
+    const updated: UserState = {
+      ...prevUser,
+      totalQuestions: prevUser.totalQuestions + 1,
+      totalCorrect: isCorrect ? prevUser.totalCorrect + 1 : prevUser.totalCorrect,
+      xp: isCorrect ? prevUser.xp + XP_PER_CORRECT : prevUser.xp,
+    };
+
+    const { levelUpTo, newAchievements: newAch } = applyXpAndAchievements(prevUser, updated);
+
+    let finalUser = updated;
+    if (levelUpTo !== null) {
+      finalUser = { ...finalUser, level: levelUpTo };
     }
-  }, [session, user]);
+    if (newAch.length > 0) {
+      finalUser = unlockAchievements(finalUser, newAch);
+    } else {
+      saveUser(finalUser);
+    }
+
+    setUser(finalUser);
+    if (levelUpTo !== null) setNewLevel(levelUpTo);
+    if (newAch.length > 0) setNewAchievements(prev => [...prev, ...newAch]);
+  }, [session, user, applyXpAndAchievements]);
 
   const continueSession = useCallback(() => {
     const q = session.questions[session.currentIndex];
@@ -163,25 +232,73 @@ export function usePracticeSession(): UsePracticeSessionReturn {
 
     if (session.currentIndex + 1 >= session.questions.length) {
       if (user) {
+        const prevUser = user;
         const updatedUser = updateStreak(user);
-        setUser(updatedUser);
         setStreakReward(getStreakReward(updatedUser));
+
         const ownedIds = Object.keys(updatedUser.cards);
         const result = drawCard(ownedIds, updatedUser);
-        const finalUser = applyDrawResult(result, updatedUser);
+        const afterCard = applyDrawResult(result, updatedUser);
+
+        const { levelUpTo, newAchievements: newAch } = applyXpAndAchievements(
+          { ...prevUser, streak: updatedUser.streak },
+          afterCard,
+        );
+
+        let finalUser = afterCard;
+        if (levelUpTo !== null) {
+          finalUser = { ...finalUser, level: levelUpTo };
+        }
+        if (newAch.length > 0) {
+          finalUser = unlockAchievements(finalUser, newAch);
+        }
+
         setUser(finalUser);
-        setStreakReward(getStreakReward(finalUser));
+        if (levelUpTo !== null) setNewLevel(levelUpTo);
+        if (newAch.length > 0) setNewAchievements(prev => [...prev, ...newAch]);
         setTodayCompleted(true);
       }
       dispatch({ type: 'COMPLETE_SESSION' });
     } else {
       dispatch({ type: 'CONTINUE' });
     }
-  }, [session, variantStates, user]);
+  }, [session, variantStates, user, applyXpAndAchievements]);
 
   const resetSession = useCallback(() => {
     dispatch({ type: 'RESET' });
   }, []);
+
+  const applyMysteryCard = useCallback((cardId: string) => {
+    if (!user) return;
+    const prev = user;
+    const updated: UserState = {
+      ...prev,
+      mysteryCards: prev.mysteryCards - 1,
+      cards: {
+        ...prev.cards,
+        [cardId]: {
+          id: cardId,
+          name: '',
+          description: '',
+          knowledgePoint: 'add-1',
+          set: 'add',
+          acquiredAt: new Date().toISOString(),
+        },
+      },
+    };
+    const { newAchievements: newAch } = applyXpAndAchievements(prev, updated);
+    let final = updated;
+    if (newAch.length > 0) {
+      final = unlockAchievements(final, newAch);
+    } else {
+      saveUser(final);
+    }
+    setUser(final);
+    if (newAch.length > 0) setNewAchievements(prev => [...prev, ...newAch]);
+  }, [user, applyXpAndAchievements]);
+
+  const clearLevelUp = useCallback(() => setNewLevel(null), []);
+  const clearAchievements = useCallback(() => setNewAchievements([]), []);
 
   const currentQuestion = session.questions[session.currentIndex] ?? null;
   const currentVariant = currentQuestion ? variantStates[currentQuestion.id] ?? null : null;
@@ -216,5 +333,10 @@ export function usePracticeSession(): UsePracticeSessionReturn {
     progress,
     streakReward,
     todayCompleted,
+    newLevel,
+    newAchievements,
+    clearLevelUp,
+    clearAchievements,
+    applyMysteryCard,
   };
 }

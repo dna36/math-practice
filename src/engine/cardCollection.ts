@@ -162,3 +162,24 @@ export function getStreakReward(user: UserState): { type: 'none' | 'mystery' | '
   }
   return { type: 'none', count: 0 };
 }
+
+/**
+ * Use one mystery card to acquire a specific card.
+ * Returns updated user state (does NOT save — caller should save if needed).
+ */
+export function useMysteryCard(user: UserState, cardId: string): UserState {
+  if (user.mysteryCards < 1) return user;
+  if (user.cards[cardId]) return user; // already owned
+
+  const cardDef = ALL_CARDS[cardId];
+  if (!cardDef) return user;
+
+  return {
+    ...user,
+    mysteryCards: user.mysteryCards - 1,
+    cards: {
+      ...user.cards,
+      [cardId]: { ...cardDef, acquiredAt: new Date().toISOString() },
+    },
+  };
+}
