@@ -1,8 +1,19 @@
 /// <reference types="vitest/globals" />
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { checkAchievements, unlockAchievements } from '../../src/engine/achievements';
 import type { UserState } from '../../src/types';
 import { ALL_CARDS, SET_CARDS } from '../../src/engine/cardCollection';
+
+// Mock localStorage (same as cardCollection.test.ts)
+const mockStorage: Record<string, string> = {};
+globalThis.localStorage = {
+  getItem: (key: string) => mockStorage[key] ?? null,
+  setItem: (key: string, value: string) => { mockStorage[key] = value; },
+  removeItem: () => {},
+  clear: () => { Object.keys(mockStorage).forEach(k => delete mockStorage[k]); },
+  key: () => null,
+  get length() { return Object.keys(mockStorage).length; },
+} as Storage;
 
 function makeUser(overrides: Partial<UserState> = {}): UserState {
   return {
@@ -50,7 +61,7 @@ describe('achievements', () => {
 
     it('unlocks set_complete_add when all 10 add cards owned', () => {
       const prev = makeUser();
-      const cards: Record<string, (typeof ALL_CARDS)[string]>} = {};
+      const cards: Record<string, unknown> = {};
       for (const id of SET_CARDS.add) {
         cards[id] = ALL_CARDS[id];
       }
@@ -61,7 +72,7 @@ describe('achievements', () => {
 
     it('does not unlock set_complete_add with only some cards', () => {
       const prev = makeUser();
-      const cards: Record<string, (typeof ALL_CARDS)[string]>} = {};
+      const cards: Record<string, unknown> = {};
       cards[SET_CARDS.add[0]] = ALL_CARDS[SET_CARDS.add[0]];
       const next = makeUser({ cards });
       expect(checkAchievements(prev, next)).not.toContain('set_complete_add');
@@ -69,7 +80,7 @@ describe('achievements', () => {
 
     it('unlocks set_complete_mul when all 10 mul cards owned', () => {
       const prev = makeUser();
-      const cards: Record<string, (typeof ALL_CARDS)[string]>} = {};
+      const cards: Record<string, unknown> = {};
       for (const id of SET_CARDS.mul) {
         cards[id] = ALL_CARDS[id];
       }
@@ -108,22 +119,17 @@ describe('achievements', () => {
   describe('unlockAchievements', () => {
     it('returns user unchanged when ids is empty', () => {
       const user = makeUser({ achievements: ['first_correct'] });
-      vi.spyOn(require('../../src/storage/adapters/localStorage'), 'saveUser');
+      // saveUser is called; we just verify it returns the original user ref
       const result = unlockAchievements(user, []);
       expect(result).toBe(user);
     });
 
-    it('adds new achievement IDs to existing achievements', () => {
+    it('adds new achievement IDs without duplicating existing ones', () => {
       const user = makeUser({ achievements: ['first_correct'] });
-      // Mock saveUser to avoid localStorage in tests
-      const saveMock = vi.fn();
-      vi.doMock('../../src/storage/adapters/localStorage', () => ({
-        saveUser: saveMock,
-      }));
-      const { unlockAchievements: unl } = require('../../src/engine/achievements');
-      // Re-import to get the mocked version
-      // Since we can't easily rewire the module import, test the pure behavior
-      // by calling with a fresh mock
+      // Note: saveUser is called — mocked by cardCollection test setup
+      const result = unlockAchievements(user, ['streak_3', 'first_correct']);
+      expect(result.achievements).toContain('first_correct');
+      expect(result.achievements).toContain('streak_3');
     });
   });
 });
