@@ -1,73 +1,43 @@
-# React + TypeScript + Vite
+# 数学趣味练习
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+小学二年级数学练习应用，卡牌收集 + 连续打卡。
 
-Currently, two official plugins are available:
+## 功能
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **答题练习** — 50道精选题目，覆盖加减乘除11个知识点
+- **卡牌收集** — 完成练习抽卡，收集加法套/乘法套共20张
+- **连续打卡** — 连续练习天数，奖励神秘卡/随机卡
+- **成就系统** — 8个成就徽章，解锁时弹窗通知
+- **等级/XP** — 答对越多，经验值越高，等级自动提升
+- **音效反馈** — Web Audio API 生成答题音效，无需加载音频文件
+- **数据备份** — 导出/导入 JSON，localStorage 持久化
 
-## React Compiler
+## 快速开始
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev      # 开发服务器
+npm run build    # 生产构建
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## 测试
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+```bash
+npx vitest run    # 运行所有单元测试
+```
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## 技术栈
+
+React 19 + TypeScript + Vite + Vitest
+
+## 项目结构
+
+```
+src/
+  components/       # React 组件
+  engine/           # 游戏逻辑（抽卡、成就、变体题）
+  hooks/            # React hooks
+  question-bank/    # 题库（50道精选题目）
+  storage/          # localStorage 适配器
+  utils/            # 工具函数（音效等）
 ```
