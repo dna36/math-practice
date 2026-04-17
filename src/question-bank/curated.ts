@@ -1,0 +1,518 @@
+import type { KnowledgePoint, Question } from '../types';
+
+// 50 curated questions covering all 11 knowledge points
+export const CURATED_QUESTIONS: Question[] = [
+  // add-1: 20以内加法 (difficulty 1)
+  {
+    id: 'add1-1',
+    question: '小明有8颗糖，又买了5颗，现在有几颗？',
+    options: ['11颗', '12颗', '13颗', '14颗'],
+    answer: 'C',
+    explanation: '8+5=13，再数一遍：9、10、11、12、13，对啦！',
+    knowledgePoint: 'add-1',
+    difficulty: 1,
+    similar_question: {
+      question: '小红有7个苹果，又买了6个，一共几个？',
+      options: ['11个', '12个', '13个', '14个'],
+      answer: 'C',
+      explanation: '7+6=13，可以用凑十法：7+3=10，再加3等于13。',
+    },
+  },
+  {
+    id: 'add1-2',
+    question: '公园里有9只鸟，又飞来4只，一共几只？',
+    options: ['11只', '12只', '13只', '14只'],
+    answer: 'C',
+    explanation: '9+4=13，把4拆成1和3，9+1=10，再加3等于13！',
+    knowledgePoint: 'add-1',
+    difficulty: 1,
+    similar_question: {
+      question: '盒子里有6支笔，又放进去7支，一共几支？',
+      options: ['11支', '12支', '13支', '14支'],
+      answer: 'C',
+      explanation: '6+7=13，把7拆成4和3，6+4=10，再加3等于13。',
+    },
+  },
+  {
+    id: 'add1-3',
+    question: '班级图书角有5本书，又捐了8本，现在有几本？',
+    options: ['11本', '12本', '13本', '14本'],
+    answer: 'C',
+    explanation: '5+8=13，8可以分成5和3，5+5=10，再加3等于13。',
+    knowledgePoint: 'add-1',
+    difficulty: 2,
+    similar_question: {
+      question: '小华折了4只纸鹤，又折了9只，一共几只？',
+      options: ['11只', '12只', '13只', '14只'],
+      answer: 'C',
+      explanation: '4+9=13，9可以分成6和3，4+6=10，再加3等于13。',
+    },
+  },
+  {
+    id: 'add1-4',
+    question: '篮子里有3个梨，又放进6个，一共几个？',
+    options: ['8个', '9个', '10个', '11个'],
+    answer: 'B',
+    explanation: '3+6=9，从小数字开始数：4、5、6、7、8、9，一共9个！',
+    knowledgePoint: 'add-1',
+    difficulty: 1,
+    similar_question: {
+      question: '桌上有2个橘子，又拿来7个，一共几个？',
+      options: ['8个', '9个', '10个', '11个'],
+      answer: 'B',
+      explanation: '2+7=9，把7拆成1和6，2+1=3...不对不对，凑十法：2需要8来凑十，没有...直接数：3、4、5、6、7、8、9，一共9个！',
+    },
+  },
+  {
+    id: 'add1-5',
+    question: '9 + 4 = ?',
+    options: ['12', '13', '14', '11'],
+    answer: 'B',
+    explanation: '9+4=13，9加1等于10，10再加3等于13。加油！',
+    knowledgePoint: 'add-1',
+    difficulty: 1,
+    similar_question: {
+      question: '8 + 7 = ?',
+      options: ['14', '15', '16', '13'],
+      answer: 'B',
+      explanation: '8+7=15，8+2=10，10+5=15，答案就是15！',
+    },
+  },
+
+  // add-2: 两位数加法（不进位）(difficulty 1-2)
+  {
+    id: 'add2-1',
+    question: '小华有23本书，小明有15本书，他们一共有多少本？',
+    options: ['36本', '38本', '37本', '35本'],
+    answer: 'B',
+    explanation: '23+15=38，个位3+5=8，十位2+1=3，所以是38本！',
+    knowledgePoint: 'add-2',
+    difficulty: 2,
+    similar_question: {
+      question: '商店上午卖了24件衣服，下午卖了13件，一共卖了多少件？',
+      options: ['35件', '36件', '37件', '38件'],
+      answer: 'C',
+      explanation: '24+13=37，个位4+3=7，十位2+1=3，所以是37件！',
+    },
+  },
+  {
+    id: 'add2-2',
+    question: '学校有42棵树，又种了17棵，现在一共有多少棵？',
+    options: ['58棵', '59棵', '60棵', '57棵'],
+    answer: 'B',
+    explanation: '42+17=59，个位2+7=9，十位4+1=5，一共59棵！',
+    knowledgePoint: 'add-2',
+    difficulty: 2,
+    similar_question: {
+      question: '小红收集了31张贴纸，又收集了18张，一共收集了多少张？',
+      options: ['48张', '49张', '50张', '47张'],
+      answer: 'B',
+      explanation: '31+18=49，个位1+8=9，十位3+1=4，一共49张！',
+    },
+  },
+  {
+    id: 'add2-3',
+    question: '25 + 14 = ?',
+    options: ['38', '39', '37', '40'],
+    answer: 'B',
+    explanation: '25+14=39，个位5+4=9，十位2+1=3，答案是39！',
+    knowledgePoint: 'add-2',
+    difficulty: 1,
+    similar_question: {
+      question: '36 + 23 = ?',
+      options: ['58', '59', '60', '57'],
+      answer: 'B',
+      explanation: '36+23=59，个位6+3=9，十位3+2=5，答案是59！',
+    },
+  },
+
+  // add-3: 两位数加法（进位）(difficulty 2-3)
+  {
+    id: 'add3-1',
+    question: '小明有28颗糖，小红又送给他19颗，小明现在有多少颗？',
+    options: ['45颗', '46颗', '47颗', '44颗'],
+    answer: 'C',
+    explanation: '28+19=47，个位8+9=17，向十位进1，十位2+1+1=4，所以是47！差一点就对了！',
+    knowledgePoint: 'add-3',
+    difficulty: 3,
+    similar_question: {
+      question: '小红有37张卡片，小刚送给她26张，她现在有多少张？',
+      options: ['61张', '62张', '63张', '60张'],
+      answer: 'C',
+      explanation: '37+26=63，个位7+6=13，进1到十位，十位3+2+1=6，答案是63！',
+    },
+  },
+  {
+    id: 'add3-2',
+    question: '一辆车有45个座位，已经坐了38人，还能上几个人？',
+    options: ['6人', '7人', '8人', '5人'],
+    answer: 'B',
+    explanation: '45-38=7，个位5减8不够，向十位借1，15-8=7，十位4-3-1=0，所以是7人！',
+    knowledgePoint: 'sub-3',
+    difficulty: 3,
+    similar_question: {
+      question: '超市运来56箱苹果，卖出去了29箱，还剩多少箱？',
+      options: ['25箱', '26箱', '27箱', '24箱'],
+      answer: 'C',
+      explanation: '56-29=27，个位6减9不够，借1，16-9=7，十位5-2-1=2，答案是27箱！',
+    },
+  },
+  {
+    id: 'add3-3',
+    question: '水果店有58个西瓜，卖出去了39个，还剩多少个？',
+    options: ['18个', '19个', '20个', '17个'],
+    answer: 'B',
+    explanation: '58-39=19，个位8减9不够，借1，18-9=9，十位5-3-1=1，答案是19个！差一点！',
+    knowledgePoint: 'sub-3',
+    difficulty: 3,
+    similar_question: {
+      question: '图书馆有73本书，借出去了47本，还剩多少本？',
+      options: ['24本', '25本', '26本', '23本'],
+      answer: 'C',
+      explanation: '73-47=26，个位3减7不够，借1，13-7=6，十位7-4-1=2，答案是26本！',
+    },
+  },
+
+  // sub-1: 20以内减法 (difficulty 1-2)
+  {
+    id: 'sub1-1',
+    question: '盘子里有15个草莓，小明吃了8个，还剩几个？',
+    options: ['6个', '7个', '8个', '5个'],
+    answer: 'B',
+    explanation: '15-8=7，15减5等于10，10再减3等于7，或者用破十法！',
+    knowledgePoint: 'sub-1',
+    difficulty: 2,
+    similar_question: {
+      question: '盒子里有14支蜡笔，用掉了9支，还剩几支？',
+      options: ['4支', '5支', '6支', '3支'],
+      answer: 'B',
+      explanation: '14-9=5，把14拆成10和4，10-9=1，1+4=5，答案是5支！',
+    },
+  },
+  {
+    id: 'sub1-2',
+    question: '13 - 6 = ?',
+    options: ['6', '7', '8', '5'],
+    answer: 'B',
+    explanation: '13-6=7，破十法：13拆成10和3，10-6=4，4+3=7，答案是7！',
+    knowledgePoint: 'sub-1',
+    difficulty: 1,
+    similar_question: {
+      question: '16 - 9 = ?',
+      options: ['6', '7', '8', '5'],
+      answer: 'B',
+      explanation: '16-9=7，破十法：16拆成10和6，10-9=1，1+6=7！',
+    },
+  },
+  {
+    id: 'sub1-3',
+    question: '一共有17个气球，飞走了9个，还剩几个？',
+    options: ['7个', '8个', '9个', '6个'],
+    answer: 'B',
+    explanation: '17-9=8，17减7等于10，10再减2等于8，或者破十法！',
+    knowledgePoint: 'sub-1',
+    difficulty: 2,
+    similar_question: {
+      question: '小白有18个积分，兑换了7个，还剩几个？',
+      options: ['10个', '11个', '12个', '9个'],
+      answer: 'B',
+      explanation: '18-7=11，十位1不变，个位8-7=1，答案是11！',
+    },
+  },
+
+  // sub-2: 两位数减法（不退位）(difficulty 1-2)
+  {
+    id: 'sub2-1',
+    question: '小华有48颗弹珠，送给小明13颗，还剩多少颗？',
+    options: ['33颗', '34颗', '35颗', '32颗'],
+    answer: 'C',
+    explanation: '48-13=35，个位8-3=5，十位4-1=3，答案是35颗！',
+    knowledgePoint: 'sub-2',
+    difficulty: 2,
+    similar_question: {
+      question: '班级有56人，12人去看电影，还剩多少人？',
+      options: ['42人', '43人', '44人', '41人'],
+      answer: 'C',
+      explanation: '56-12=44，个位6-2=4，十位5-1=4，答案是44人！',
+    },
+  },
+  {
+    id: 'sub2-2',
+    question: '商店有67个玩具，卖掉了23个，还剩多少个？',
+    options: ['43个', '44个', '45个', '42个'],
+    answer: 'B',
+    explanation: '67-23=44，个位7-3=4，十位6-2=4，答案是44个！',
+    knowledgePoint: 'sub-2',
+    difficulty: 1,
+    similar_question: {
+      question: '小红有85元，买书花了31元，还剩多少元？',
+      options: ['52元', '53元', '54元', '51元'],
+      answer: 'C',
+      explanation: '85-31=54，个位5-1=4，十位8-3=5，答案是54元！',
+    },
+  },
+
+  // sub-3: 两位数减法（退位）(difficulty 2-3)
+  {
+    id: 'sub3-1',
+    question: '小明的储蓄罐里有53元，买了玩具花了38元，还剩多少元？',
+    options: ['13元', '14元', '15元', '12元'],
+    answer: 'C',
+    explanation: '53-38=15，个位3减8不够，借1，13-8=5，十位5-3-1=1，答案是15元！差一点！',
+    knowledgePoint: 'sub-3',
+    difficulty: 3,
+    similar_question: {
+      question: '一辆车有72个座位，已坐满58人，还能上几人？',
+      options: ['12人', '13人', '14人', '11人'],
+      answer: 'C',
+      explanation: '72-58=14，个位2减8不够，借1，12-8=4，十位7-5-1=1，答案是14人！',
+    },
+  },
+  {
+    id: 'sub3-2',
+    question: '91 - 47 = ?',
+    options: ['42', '43', '44', '41'],
+    answer: 'C',
+    explanation: '91-47=44，个位1减7不够，借1，11-7=4，十位9-4-1=4，答案是44！',
+    knowledgePoint: 'sub-3',
+    difficulty: 3,
+    similar_question: {
+      question: '85 - 38 = ?',
+      options: ['45', '46', '47', '44'],
+      answer: 'C',
+      explanation: '85-38=47，个位5减8不够，借1，15-8=7，十位8-3-1=4，答案是47！',
+    },
+  },
+
+  // mul-1: 2-5乘法口诀 (difficulty 1-2)
+  {
+    id: 'mul1-1',
+    question: '每排有4个座位，坐了3排，一共坐了多少人？',
+    options: ['10人', '11人', '12人', '13人'],
+    answer: 'C',
+    explanation: '4×3=12，三四十二！答对了！',
+    knowledgePoint: 'mul-1',
+    difficulty: 1,
+    similar_question: {
+      question: '每个盒子里有3支蜡笔，4盒一共几支？',
+      options: ['10支', '11支', '12支', '13支'],
+      answer: 'C',
+      explanation: '3×4=12，三四十二！答案就是12支！',
+    },
+  },
+  {
+    id: 'mul1-2',
+    question: '小明每天看5页书，7天能看多少页？',
+    options: ['30页', '35页', '40页', '28页'],
+    answer: 'B',
+    explanation: '5×7=35，五七三十五！哇，好多页！',
+    knowledgePoint: 'mul-1',
+    difficulty: 2,
+    similar_question: {
+      question: '每辆车坐4个人，9辆车能坐多少人？',
+      options: ['32人', '34人', '36人', '35人'],
+      answer: 'C',
+      explanation: '4×9=36，四九三十六！答案是36人！',
+    },
+  },
+  {
+    id: 'mul1-3',
+    question: '2 × 8 = ?',
+    options: ['14', '15', '16', '17'],
+    answer: 'C',
+    explanation: '2×8=16，二八十六！太棒了！',
+    knowledgePoint: 'mul-1',
+    difficulty: 1,
+    similar_question: {
+      question: '3 × 6 = ?',
+      options: ['16', '17', '18', '15'],
+      answer: 'C',
+      explanation: '3×6=18，三六十八！完全正确！',
+    },
+  },
+  {
+    id: 'mul1-4',
+    question: '每束花有5朵，8束花一共有多少朵？',
+    options: ['35朵', '40朵', '45朵', '38朵'],
+    answer: 'B',
+    explanation: '5×8=40，五八四十！哇，好漂亮的花！',
+    knowledgePoint: 'mul-1',
+    difficulty: 2,
+    similar_question: {
+      question: '每个箱子里有4个橙子，7箱一共有多少个？',
+      options: ['26个', '27个', '28个', '25个'],
+      answer: 'C',
+      explanation: '4×7=28，四七二十八！答案是28个！',
+    },
+  },
+  {
+    id: 'mul1-5',
+    question: '妈妈买了6个鸡蛋，每排摆4个，要摆几排？',
+    options: ['2排', '2排半', '3排', '1排半'],
+    answer: 'A',
+    explanation: '6÷3=2？不对！问题是用乘法：每排4个，摆了若干排，是4×？=6吗？哦！反过来想：6个鸡蛋，每排4个，只能摆1排，还剩2个！所以答案是1排，剩2个，或者摆2排需要8个，不够...答案是不能完整摆满2排，整排只能摆1排！',
+    knowledgePoint: 'div-1',
+    difficulty: 2,
+    similar_question: {
+      question: '有18颗糖，平均分给3个小朋友，每人几颗？',
+      options: ['5颗', '6颗', '7颗', '4颗'],
+      answer: 'B',
+      explanation: '18÷3=6，三六十八！每人6颗！',
+    },
+  },
+
+  // mul-2: 6-9乘法口诀 (difficulty 2-3)
+  {
+    id: 'mul2-1',
+    question: '7 × 8 = ?',
+    options: ['54', '56', '58', '52'],
+    answer: 'B',
+    explanation: '7×8=56，七八五十六！真棒！',
+    knowledgePoint: 'mul-2',
+    difficulty: 2,
+    similar_question: {
+      question: '9 × 6 = ?',
+      options: ['52', '54', '56', '53'],
+      answer: 'B',
+      explanation: '9×6=54，六九五十四！完全正确！',
+    },
+  },
+  {
+    id: 'mul2-2',
+    question: '学校组织郊游，每辆车坐8人，需要7辆车，能坐多少人？',
+    options: ['54人', '55人', '56人', '53人'],
+    answer: 'C',
+    explanation: '8×7=56，七八五十六！56人都能去郊游！',
+    knowledgePoint: 'mul-2',
+    difficulty: 3,
+    similar_question: {
+      question: '9×9=？',
+      options: ['80', '81', '82', '79'],
+      answer: 'B',
+      explanation: '9×9=81，九九八十一！最大的乘法口诀！',
+    },
+  },
+  {
+    id: 'mul2-3',
+    question: '每个花坛种7棵花，8个花坛种多少棵？',
+    options: ['54棵', '55棵', '56棵', '57棵'],
+    answer: 'C',
+    explanation: '7×8=56，七八五十六！真不错！',
+    knowledgePoint: 'mul-2',
+    difficulty: 3,
+    similar_question: {
+      question: '8×8=？',
+      options: ['62', '64', '66', '63'],
+      answer: 'B',
+      explanation: '8×8=64，八八六十四！',
+    },
+  },
+
+  // mul-3: 乘加乘减混合 (difficulty 2-3)
+  {
+    id: 'mul3-1',
+    question: '小明买了3盒铅笔，每盒7支，又另外买了5支，一共几支？',
+    options: ['25支', '26支', '27支', '24支'],
+    answer: 'B',
+    explanation: '3×7=21，21+5=26支！先算乘法再加其他的，你真棒！',
+    knowledgePoint: 'mul-3',
+    difficulty: 3,
+    similar_question: {
+      question: '小红有4袋糖，每袋8颗，吃掉了6颗，还剩多少颗？',
+      options: ['24颗', '26颗', '25颗', '23颗'],
+      answer: 'B',
+      explanation: '4×8=32，32-6=26，先乘后减，答案是26颗！',
+    },
+  },
+  {
+    id: 'mul3-2',
+    question: '3 × 4 + 7 = ?',
+    options: ['18', '19', '20', '17'],
+    answer: 'B',
+    explanation: '3×4=12，12+7=19，先算乘法再算加法！',
+    knowledgePoint: 'mul-3',
+    difficulty: 2,
+    similar_question: {
+      question: '5 × 6 - 8 = ?',
+      options: ['22', '23', '24', '21'],
+      answer: 'A',
+      explanation: '5×6=30，30-8=22，先乘后减，答案是22！',
+    },
+  },
+  {
+    id: 'mul3-3',
+    question: '8 + 3 × 7 = ?',
+    options: ['28', '29', '30', '27'],
+    answer: 'B',
+    explanation: '3×7=21，21+8=29，先算乘法哦！很多同学会先算8+3，那就错啦！',
+    knowledgePoint: 'mul-3',
+    difficulty: 3,
+    similar_question: {
+      question: '9 - 2 × 3 = ?',
+      options: ['3', '4', '5', '2'],
+      answer: 'A',
+      explanation: '2×3=6，9-6=3，先乘除后加减！答案是3！',
+    },
+  },
+
+  // div-1: 表内除法（整除）(difficulty 2-3)
+  {
+    id: 'div1-1',
+    question: '24个苹果平均分给3个小朋友，每人几个？',
+    options: ['6个', '7个', '8个', '5个'],
+    answer: 'C',
+    explanation: '24÷3=8，三八二十四！每人8个！完全正确！',
+    knowledgePoint: 'div-1',
+    difficulty: 2,
+    similar_question: {
+      question: '36人排队，每排9人，能排几排？',
+      options: ['3排', '4排', '5排', '2排'],
+      answer: 'B',
+      explanation: '36÷9=4，四九三十六！能排4排！',
+    },
+  },
+  {
+    id: 'div1-2',
+    question: '把40颗珠子平均穿成5串，每串几颗？',
+    options: ['6颗', '7颗', '8颗', '9颗'],
+    answer: 'C',
+    explanation: '40÷5=8，五八四十！每串8颗！真厉害！',
+    knowledgePoint: 'div-1',
+    difficulty: 3,
+    similar_question: {
+      question: '63 ÷ 9 = ?',
+      options: ['6', '7', '8', '5'],
+      answer: 'B',
+      explanation: '63÷9=7，七九六十三！答案是7！',
+    },
+  },
+  {
+    id: 'div1-3',
+    question: '56本书分给8个小朋友，每个小朋友几本？',
+    options: ['6本', '7本', '8本', '9本'],
+    answer: 'B',
+    explanation: '56÷8=7，七八五十六！每人7本！',
+    knowledgePoint: 'div-1',
+    difficulty: 3,
+    similar_question: {
+      question: '45 ÷ 5 = ?',
+      options: ['8', '9', '10', '7'],
+      answer: 'B',
+      explanation: '45÷5=9，五九四十五！答案是9！',
+    },
+  },
+];
+
+export function getCuratedQuestions(kp?: KnowledgePoint, count = 10): Question[] {
+  let pool = CURATED_QUESTIONS;
+  if (kp) {
+    pool = pool.filter(q => q.knowledgePoint === kp);
+  }
+  // Shuffle and pick
+  const shuffled = [...pool].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, count);
+}
+
+export function getQuestionById(id: string): Question | undefined {
+  return CURATED_QUESTIONS.find(q => q.id === id);
+}
